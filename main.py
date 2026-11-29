@@ -4,6 +4,11 @@ from pathlib import Path
 VALID_NUCLEOTIDES = set("ATGCRYSWKMBDHVN")
 IUPAC_AMBIGUITY_CODES = "RYSWKMBDHV"
 
+COMPLEMENT_TABLE = str.maketrans(
+    "ATGCRYSWKMBDHVN",
+    "TACGYRSWMKVHDBN"
+)
+
 parser = argparse.ArgumentParser(
     description="Analyze DNA sequences from a FASTA file."
 )
@@ -151,6 +156,17 @@ def count_iupac_codes(sequence):
 
     return iupac_counts
 
+def complement_sequence(sequence):
+    sequence = sequence.upper()
+
+    return sequence.translate(COMPLEMENT_TABLE)
+
+
+def reverse_complement(sequence):
+    complement = complement_sequence(sequence)
+
+    return complement[::-1]
+
 # Read FASTA file
 
 try:
@@ -201,6 +217,8 @@ for name, sequence in sequences.items():
     ambiguity_content = calculate_ambiguity_content(sequence)
     nucleotide_counts = count_nucleotides(sequence)
     iupac_counts = count_iupac_codes(sequence)
+    complement = complement_sequence(sequence)
+    rev_complement = reverse_complement(sequence)
 
     print("=" * 32)
     print("Sequence:", name)
@@ -209,6 +227,15 @@ for name, sequence in sequences.items():
     print("Length:", length, "bp")
     print(f"GC content: {gc_content:.2f}%")
     print(f"Ambiguity content: {ambiguity_content:.2f}%")
+
+    print("\nOriginal sequence:")
+    print(sequence)
+
+    print("\nComplement:")
+    print(complement)
+
+    print("\nReverse complement:")
+    print(rev_complement)
 
     print("\nNucleotide counts:")
 
