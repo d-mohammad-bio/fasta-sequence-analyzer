@@ -16,6 +16,10 @@ The project was developed to practice Python programming while exploring fundame
 - **Sequence length:** Calculates the length of each DNA sequence in base pairs (bp).
 - **GC content:** Calculates the percentage of guanine (G) and cytosine (C) in each sequence.
 - **Ambiguity content:** Calculates the percentage of ambiguous nucleotides in each sequence.
+- **DNA complement:** Generates the complementary DNA strand
+  using standard and IUPAC nucleotide symbols.
+- **Reverse complement:** Generates the reverse complementary
+  DNA sequence, supporting all 15 standard DNA nucleotide symbols.
 - **Nucleotide counting:** Counts A, T, G, C, and N. The N count includes all IUPAC ambiguity codes.
 - **IUPAC ambiguity code counting:** Counts literal N and individual ambiguity codes (R, Y, S, W, K, M, B, D, H, V), displaying only codes with nonzero counts.
 - **Combined summary:** Calculates the number of valid and skipped sequences, total sequence length, nucleotide counts, IUPAC ambiguity code counts, and overall GC content.
