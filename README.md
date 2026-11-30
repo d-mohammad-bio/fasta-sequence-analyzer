@@ -22,6 +22,16 @@ The project was developed to practice Python programming while exploring fundame
   DNA sequence, supporting all 15 standard DNA nucleotide symbols.
 - **Nucleotide counting:** Counts A, T, G, C, and N. The N count includes all IUPAC ambiguity codes.
 - **IUPAC ambiguity code counting:** Counts literal N and individual ambiguity codes (R, Y, S, W, K, M, B, D, H, V), displaying only codes with nonzero counts.
+- **ORF identification:** Identifies open reading frames (ORFs)
+  across all six reading frames of a DNA sequence.
+- **Start and stop codon detection:** Uses ATG as the start
+  codon and TAA, TAG, and TGA as stop codons.
+- **Overlapping ORFs:** Identifies multiple ORFs that share
+  the same downstream stop codon.
+- **ORF coordinates:** Reports strand, reading frame,
+  start coordinate, end coordinate, and nucleotide length.
+- **Reverse-strand analysis:** Reuses the reverse complement
+  functionality to identify ORFs on the reverse strand.
 - **Combined summary:** Calculates the number of valid and skipped sequences, total sequence length, nucleotide counts, IUPAC ambiguity code counts, and overall GC content.
 - **User-specified input:** Allows users to specify the FASTA file directly when running the program.
 
@@ -177,6 +187,42 @@ The analyzer accepts the following DNA nucleotide symbols:
 Lowercase nucleotide characters are also accepted.
 
 Sequences containing unsupported characters or no nucleotides are skipped.
+
+## ORF Identification
+
+The analyzer searches for ORFs across six reading frames:
+
+- Forward strand: +1, +2, +3
+- Reverse strand: -1, -2, -3
+
+The ORF finder uses:
+
+- Start codon: ATG
+- Stop codons: TAA, TAG, TGA
+
+Each start codon is paired with its first downstream
+in-frame stop codon. Multiple start codons before the
+same stop codon are reported as separate, potentially
+overlapping ORFs.
+
+Only complete ORFs containing both a start and a stop
+codon are reported.
+
+### Coordinate Convention
+
+ORF coordinates use a 1-based, inclusive convention
+relative to the original DNA sequence.
+
+- Start: first nucleotide of the ATG codon.
+- End: last nucleotide of the stop codon.
+- Length: includes both start and stop codons.
+
+ORF length is calculated as:
+
+`length = end - start + 1`
+
+Reverse-strand coordinates are converted back to the
+original sequence coordinates.
 
 ## Project Structure
 

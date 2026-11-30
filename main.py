@@ -167,6 +167,97 @@ def reverse_complement(sequence):
 
     return complement[::-1]
 
+START_CODON = "ATG"
+STOP_CODONS = {"TAA", "TAG", "TGA"}
+
+def _scan_reading_frames(sequence, strand, original_length):
+    orfs = []
+
+    for frame_offset in range(3):
+
+        # Store every start codon that has not yet reached a stop codon.
+        open_starts = []
+
+        for position in range(frame_offset, len(sequence) - 2, 3):
+
+            codon = sequence[position:position + 3]
+
+            if codon == START_CODON:
+                open_starts.append(position)
+
+            elif codon in STOP_CODONS:
+
+                # Every open start produces an ORF ending at this stop.
+                for start_position in open_starts:
+
+                    if strand == "+":
+                        start_coordinate = start_position + 1
+                        end_coordinate = position + 3
+
+                    else:
+                        # Convert reverse-complement coordinates
+                        # back to the original sequence coordinates.
+                        start_coordinate = original_length - start_position
+                        end_coordinate = original_length - position - 2
+
+                    orf_length = position + 3 - start_position
+
+                    orfs.append({
+                        "strand": strand,
+                        "frame": (
+                            frame_offset + 1
+                            if strand == "+"
+                            else -(frame_offset + 1)
+                        ),
+                        "start": start_coordinate,
+                        "end": end_coordinate,
+                        "length": orf_length,
+                        "start_codon": START_CODON,
+                        "stop_codon": codon
+                    })
+
+                # A stop codon closes all currently open ORFs
+                # in this reading frame.
+                open_starts = []
+
+    return orfs
+
+
+def find_orfs(sequence):
+
+    sequence = sequence.upper()
+    sequence_length = len(sequence)
+
+    # Scan the three forward reading frames.
+    forward_orfs = _scan_reading_frames(
+        sequence,
+        "+",
+        sequence_length
+    )
+
+    # Reuse the reverse_complement() function from Phase 2.
+    reverse_sequence = reverse_complement(sequence)
+
+    # Scan the three reverse reading frames.
+    reverse_orfs = _scan_reading_frames(
+        reverse_sequence,
+        "-",
+        sequence_length
+    )
+
+    all_orfs = forward_orfs + reverse_orfs
+
+    # Display ORFs in their original sequence coordinate order.
+    all_orfs.sort(
+        key=lambda orf: (
+            orf["start"],
+            orf["end"],
+            orf["frame"]
+        )
+    )
+
+    return all_orfs
+
 # Read FASTA file
 
 try:
@@ -219,6 +310,7 @@ for name, sequence in sequences.items():
     iupac_counts = count_iupac_codes(sequence)
     complement = complement_sequence(sequence)
     rev_complement = reverse_complement(sequence)
+    orfs = find_orfs(sequence)
 
     print("=" * 32)
     print("Sequence:", name)
@@ -246,6 +338,37 @@ for name, sequence in sequences.items():
 
     for code, count in iupac_counts.items():
         print(f"{code}: {count}")
+
+        # Display ORF results
+    print("\nORF IDENTIFICATION")
+    print("-" * 60)
+
+    if not orfs:
+        print("No complete ORFs found.")
+
+    else:
+        print(f"Number of ORFs found: {len(orfs)}\n")
+
+        print(
+            f"{'Strand':<8}"
+            f"{'Frame':<8}"
+            f"{'Start':<10}"
+            f"{'End':<10}"
+            f"{'Length (bp)':<14}"
+            f"{'Stop codon':<12}"
+        )
+
+        print("-" * 60)
+
+        for orf in orfs:
+            print(
+                f"{orf['strand']:<8}"
+                f"{orf['frame']:<8}"
+                f"{orf['start']:<10}"
+                f"{orf['end']:<10}"
+                f"{orf['length']:<14}"
+                f"{orf['stop_codon']:<12}"
+            )
 
     total_length += length
 
